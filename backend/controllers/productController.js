@@ -10,9 +10,10 @@
  * - Filtering products by category and carbon impact
  * 
  * The carbon footprint is calculated by the AI service and stored in the database.
+ * Products are persisted to Firestore for consistency across all users.
  * 
  * Author: GreenKart Team
- * Version: 1.0.0
+ * Version: 2.0.0
  * For: Final Year Project Evaluation
  */
 
@@ -21,9 +22,134 @@ const axios = require('axios');
 // AI Service URL for carbon footprint calculations
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 
-// In-memory product data (will be replaced with MongoDB later)
-// This simulates a database for demonstration purposes
+// In-memory product data - loaded from static file initially
+// New products are also saved to Firestore for persistence
 let products = require('../data/products');
+
+// Firestore reference for persisting admin-added products
+let firestoreDB = null;
+const PRODUCTS_COLLECTION = 'products';
+
+/**
+ * Initialize Firestore connection for product persistence
+ */
+const initFirestore = () => {
+  try {
+    const { getDB } = require('../config/firebase');
+    firestoreDB = getDB();
+    console.log('✅ Product Controller: Firestore connected');
+    return true;
+  } catch (error) {
+    console.log('⚠️ Product Controller: Firestore not available, using in-memory only');
+    return false;
+  }
+};
+
+/**
+ * Load admin-added products from Firestore and merge with static products
+ */
+const loadFirestoreProducts = async () => {
+  if (!firestoreDB) {
+    initFirestore();
+  }
+  
+  if (firestoreDB) {
+    try {
+      const snapshot = await firestoreDB.collection(PRODUCTS_COLLECTION).get();
+      const firestoreProducts = [];
+      
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        // Avoid duplicates - check if product ID already exists
+        if (!products.find(p => p.id === data.id || p.productId === data.productId)) {
+          firestoreProducts.push({ ...data, firestoreId: doc.id });
+        }
+      });
+      
+      if (firestoreProducts.length > 0) {
+        products = [...products, ...firestoreProducts];
+        console.log(`✅ Loaded ${firestoreProducts.length} products from Firestore. Total: ${products.length}`);
+      }
+    } catch (error) {
+      console.error('⚠️ Error loading Firestore products:', error.message);
+    }
+  }
+};
+
+/**
+ * Save a product to Firestore
+ */
+const saveToFirestore = async (product) => {
+  if (!firestoreDB) {
+    initFirestore();
+  }
+  
+  if (firestoreDB) {
+    try {
+      const docRef = await firestoreDB.collection(PRODUCTS_COLLECTION).add({
+        ...product,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+      console.log(`✅ Product saved to Firestore: ${docRef.id}`);
+      return docRef.id;
+    } catch (error) {
+      console.error('⚠️ Error saving to Firestore:', error.message);
+      return null;
+    }
+  }
+  return null;
+};
+
+/**
+ * Update a product in Firestore
+ */
+const updateInFirestore = async (productId, updates) => {
+  if (!firestoreDB) return false;
+  
+  try {
+    // Find product with firestoreId
+    const product = products.find(p => p.id === parseInt(productId) || p.id === productId);
+    if (product && product.firestoreId) {
+      await firestoreDB.collection(PRODUCTS_COLLECTION).doc(product.firestoreId).update({
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      });
+      console.log(`✅ Product updated in Firestore: ${product.firestoreId}`);
+      return true;
+    }
+    return false;
+  } catch (error) {
+    console.error('⚠️ Error updating in Firestore:', error.message);
+    return false;
+  }
+};
+
+/**
+ * Delete a product from Firestore
+ */
+const deleteFromFirestore = async (productId) => {
+  if (!firestoreDB) return false;
+  
+  try {
+    const product = products.find(p => p.id === parseInt(productId) || p.id === productId);
+    if (product && product.firestoreId) {
+      await firestoreDB.collection(PRODUCTS_COLLECTION).doc(product.firestoreId).delete();
+      console.log(`✅ Product deleted from Firestore: ${product.firestoreId}`);
+      return true;
+    }
+    return false;
+  } catch (error) {
+    console.error('⚠️ Error deleting from Firestore:', error.message);
+    return false;
+  }
+};
+
+// Initialize Firestore and load products on startup
+setTimeout(async () => {
+  initFirestore();
+  await loadFirestoreProducts();
+}, 1000);
 
 /**
  * Get All Products
@@ -742,13 +868,21 @@ const createProduct = async (req, res) => {
       createdAt: new Date().toISOString(),
     };
 
-    // Add to products array (in production, this would save to database)
+    // Add to in-memory products array
     products.push(newProduct);
+    
+    // Save to Firestore for persistence across all users/instances
+    const firestoreId = await saveToFirestore(newProduct);
+    if (firestoreId) {
+      newProduct.firestoreId = firestoreId;
+      console.log(`✅ Product "${name}" saved to Firestore and available to all users`);
+    }
 
     res.status(201).json({
       success: true,
       message: 'Product created with AI-predicted carbon footprint',
       data: newProduct,
+      persisted: !!firestoreId,
       aiPrediction: {
         eco_score: aiPrediction.eco_score,
         carbon_footprint: aiPrediction.carbon_footprint,
@@ -836,6 +970,9 @@ const updateProduct = async (req, res) => {
     }
 
     products[productIndex] = updatedProduct;
+    
+    // Update in Firestore if it was persisted there
+    await updateInFirestore(id, updatedProduct);
 
     res.status(200).json({
       success: true,
@@ -874,6 +1011,10 @@ const deleteProduct = async (req, res) => {
     }
 
     const deletedProduct = products[productIndex];
+    
+    // Delete from Firestore if it was persisted there
+    await deleteFromFirestore(id);
+    
     products.splice(productIndex, 1);
 
     res.status(200).json({
@@ -891,6 +1032,32 @@ const deleteProduct = async (req, res) => {
   }
 };
 
+/**
+ * Refresh Products from Firestore
+ * ================================
+ * Reloads admin-added products from Firestore to sync across instances.
+ * 
+ * @route POST /api/products/refresh
+ * @access Public
+ */
+const refreshProducts = async (req, res) => {
+  try {
+    await loadFirestoreProducts();
+    res.status(200).json({
+      success: true,
+      message: 'Products refreshed from Firestore',
+      totalProducts: products.length,
+    });
+  } catch (error) {
+    console.error('Error refreshing products:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to refresh products',
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getAllProducts,
   getProductById,
@@ -902,4 +1069,5 @@ module.exports = {
   createProduct,
   updateProduct,
   deleteProduct,
+  refreshProducts,
 };

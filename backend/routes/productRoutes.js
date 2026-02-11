@@ -713,6 +713,7 @@ const {
   createProduct,
   updateProduct,
   deleteProduct,
+  refreshProducts,
 } = require('../controllers/productController');
 
 // ==============================================================================
@@ -856,5 +857,15 @@ router.put('/:id', updateProduct);
  * @access  Admin
  */
 router.delete('/:id', deleteProduct);
+
+/**
+ * @route   POST /api/products/refresh
+ * @desc    Refresh products from Firestore to sync across instances
+ * @access  Public
+ * 
+ * Call this endpoint to reload admin-added products from Firestore.
+ * Useful when products were added from a different server instance.
+ */
+router.post('/refresh', refreshProducts);
 
 module.exports = router;
