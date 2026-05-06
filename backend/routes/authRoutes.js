@@ -10,6 +10,7 @@ const {
   loginUser,
   getMe,
   logoutUser,
+  checkAdminStatus,
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -33,6 +34,13 @@ router.post('/login', loginUser);
  * @access  Private
  */
 router.get('/me', protect, getMe);
+
+/**
+ * @route   GET /api/auth/admin-check
+ * @desc    Check if current user is admin
+ * @access  Private
+ */
+router.get('/admin-check', protect, checkAdminStatus);
 
 /**
  * @route   POST /api/auth/logout

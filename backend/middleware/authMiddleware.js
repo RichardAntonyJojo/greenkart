@@ -6,6 +6,21 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+// Admin emails from environment variable (comma-separated)
+const getAdminEmails = () => {
+  const adminEmailsEnv = process.env.ADMIN_EMAILS || 'admin@greenkart.com,greenkart4u@gmail.com';
+  return adminEmailsEnv.split(',').map(email => email.trim().toLowerCase());
+};
+
+/**
+ * Check if an email is an admin email
+ */
+const isAdminEmail = (email) => {
+  if (!email) return false;
+  const adminEmails = getAdminEmails();
+  return adminEmails.includes(email.toLowerCase());
+};
+
 /**
  * Protect routes - verify JWT token
  */
@@ -34,6 +49,9 @@ const protect = async (req, res, next) => {
         });
       }
 
+      // Check if user is admin based on email
+      req.user.isAdmin = isAdminEmail(req.user.email);
+
       next();
     } catch (error) {
       console.error('Auth middleware error:', error.message);
@@ -53,17 +71,20 @@ const protect = async (req, res, next) => {
 };
 
 /**
- * Admin only middleware
+ * Admin only middleware - checks both role AND email
  */
 const admin = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
+  // Check if user exists and is admin by role OR by admin email
+  const isAdmin = req.user && (req.user.role === 'admin' || isAdminEmail(req.user.email));
+  
+  if (isAdmin) {
     next();
   } else {
     res.status(403).json({
       success: false,
-      message: 'Not authorized as admin',
+      message: 'Not authorized as admin. Only authorized admin emails can access this feature.',
     });
   }
 };
 
-module.exports = { protect, admin };
+module.exports = { protect, admin, isAdminEmail };

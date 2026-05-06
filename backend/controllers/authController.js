@@ -184,9 +184,38 @@ const logoutUser = async (req, res) => {
   });
 };
 
+/**
+ * @desc    Check if current user is an admin
+ * @route   GET /api/auth/admin-check
+ * @access  Private
+ */
+const checkAdminStatus = async (req, res) => {
+  try {
+    // Import isAdminEmail function
+    const { isAdminEmail } = require('../middleware/authMiddleware');
+    
+    const user = req.user;
+    const isAdmin = user && (user.role === 'admin' || isAdminEmail(user.email));
+    
+    res.status(200).json({
+      success: true,
+      isAdmin: isAdmin,
+      email: user?.email,
+      message: isAdmin ? 'User has admin privileges' : 'User does not have admin privileges',
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      isAdmin: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
   getMe,
   logoutUser,
+  checkAdminStatus,
 };

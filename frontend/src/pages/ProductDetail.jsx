@@ -114,7 +114,7 @@ const ProductDetail = () => {
             <li>/</li>
             <li><Link to={`/products?category=${product.category}`} className="hover:text-green-600">{product.category}</Link></li>
             <li>/</li>
-            <li className="text-gray-900 font-medium">{product.name}</li>
+            <li className="text-gray-900 font-medium">{product.displayName || product.name}</li>
           </ol>
         </nav>
 
@@ -132,8 +132,9 @@ const ProductDetail = () => {
             <div className="relative bg-gray-100">
               <img
                 src={product.image}
-                alt={product.name}
+                alt={product.displayName || product.name}
                 className="w-full h-[500px] object-cover"
+                onError={(e) => { e.target.src = 'https://placehold.co/500x500?text=No+Image'; }}
               />
               <span className="absolute top-4 left-4 bg-green-600 text-white text-sm px-3 py-1 rounded-full font-medium">
                 {product.category}

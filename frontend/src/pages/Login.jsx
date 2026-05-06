@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext';
 
 const Login = () => {
   const navigate = useNavigate();
-  const { login, isAuthenticated, error, clearError, loading: authLoading } = useAuth();
+  const { login, logout, isAuthenticated, user, error, clearError, loading: authLoading } = useAuth();
   
   const [formData, setFormData] = useState({
     email: '',
@@ -18,11 +18,10 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [localError, setLocalError] = useState('');
 
-  // Redirect if already logged in
+  // Redirect if already logged in - but allow access to login page
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/');
-    }
+    // Don't auto-redirect, let user choose to login again if needed
+    // This allows users to switch accounts or re-authenticate
   }, [isAuthenticated, navigate]);
 
   // Clear errors on unmount
@@ -78,6 +77,35 @@ const Login = () => {
 
         {/* Login Form */}
         <div className="card">
+          {/* Current Auth Status */}
+          {isAuthenticated && (
+            <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg">
+              <div className="flex items-center justify-between">
+                <span>✅ Currently logged in as: <strong>{user?.name || user?.email}</strong></span>
+                <div className="flex space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    className="text-green-600 hover:text-green-800 font-medium underline text-sm"
+                  >
+                    Go to Home
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await logout();
+                      setLocalError('');
+                    }}
+                    className="text-red-600 hover:text-red-800 font-medium underline text-sm"
+                  >
+                    Logout
+                  </button>
+                </div>
+              </div>
+              <p className="text-sm mt-1">You can login again to switch accounts or refresh your session.</p>
+            </div>
+          )}
+
           {/* Error Message */}
           {(localError || error) && (
             <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">

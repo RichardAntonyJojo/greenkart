@@ -8,6 +8,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import CarbonSavingsWidget from './CarbonSavingsWidget';
 import CartSidebar from './CartSidebar';
+import Chatbot from './Chatbot';
 
 const Layout = ({ children }) => {
   return (
@@ -28,6 +29,9 @@ const Layout = ({ children }) => {
       
       {/* Floating Carbon Savings Widget */}
       <CarbonSavingsWidget />
+      
+      {/* Floating Chatbot */}
+      <Chatbot />
     </div>
   );
 };

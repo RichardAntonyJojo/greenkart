@@ -152,9 +152,10 @@ const Home = () => {
                   <div className="relative h-56 overflow-hidden bg-gray-100">
                     <img
                       src={product.image}
-                      alt={product.name}
+                      alt={product.displayName || product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
+                      onError={(e) => { e.target.src = 'https://placehold.co/400x400?text=No+Image'; }}
                     />
                     {/* Eco badge */}
                     <div className="absolute top-3 left-3 bg-green-500 text-white text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
@@ -168,7 +169,7 @@ const Home = () => {
                   </div>
                   <div className="p-4">
                     <h3 className="text-lg font-semibold text-gray-800 mb-1 truncate group-hover:text-green-600 transition-colors">
-                      {product.name}
+                      {product.displayName || product.name}
                     </h3>
                     <p className="text-sm text-gray-500 mb-2">{product.category}</p>
                     <div className="flex items-center justify-between">
@@ -177,7 +178,7 @@ const Home = () => {
                       </p>
                       <div className="flex items-center gap-1 text-sm text-gray-500">
                         <span>🌍</span>
-                        <span>{product.totalCarbonFootprint?.toFixed(2)} kg CO₂</span>
+                        <span>{product.totalCarbonFootprint != null ? Number(product.totalCarbonFootprint).toFixed(2) : 'N/A'} kg CO₂</span>
                       </div>
                     </div>
                   </div>

@@ -79,15 +79,20 @@ const Navbar = () => {
               Products
             </Link>
             
-            {/* Admin Dashboard Link */}
-            <Link
-              to="/admin"
-              className={`text-white font-medium transition-all duration-200 hover:text-green-200 flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full ${
-                isActiveLink('/admin') ? 'border-b-2 border-white' : ''
-              }`}
+            {/* Admin Dashboard Button */}
+            <button
+              onClick={() => {
+                const code = prompt('Enter admin code:');
+                if (code === '123') {
+                  navigate('/admin');
+                } else {
+                  alert('Incorrect admin code');
+                }
+              }}
+              className="text-white font-medium transition-all duration-200 hover:text-green-200 flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full"
             >
               <span className="text-sm">⚙️</span> Admin
-            </Link>
+            </button>
             
             {isAuthenticated ? (
               <>

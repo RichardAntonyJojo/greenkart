@@ -9,6 +9,7 @@
  * - Route definitions for all pages
  */
 
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 // Context providers
@@ -21,6 +22,9 @@ import Layout from './components/Layout';
 // Components
 import CartSidebar from './components/CartSidebar';
 
+// Services
+import { wakeUpServices } from './services/productApi';
+
 // Page components
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -31,6 +35,11 @@ import Checkout from './pages/Checkout';
 import AdminDashboard from './pages/AdminDashboard';
 
 function App() {
+  // Wake up backend services on app load (reduces cold start delays)
+  useEffect(() => {
+    wakeUpServices();
+  }, []);
+
   return (
     <Router>
       <AuthProvider>

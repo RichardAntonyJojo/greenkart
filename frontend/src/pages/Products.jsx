@@ -26,7 +26,8 @@ const Products = () => {
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        const response = await getProducts({ limit: 500 });
+        // Fetch 50 products for faster initial load (12 per page x 4 pages)
+        const response = await getProducts({ limit: 50 });
         if (response.success && response.data?.products) {
           setProducts(response.data.products);
           const uniqueCategories = ['All', ...new Set(response.data.products.map(p => p.category))];
@@ -274,9 +275,10 @@ const Products = () => {
                 <div className="relative h-64 overflow-hidden bg-gray-100">
                   <img
                     src={product.image}
-                    alt={product.name}
+                    alt={product.displayName || product.name}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
+                    onError={(e) => { e.target.src = 'https://placehold.co/400x400?text=No+Image'; }}
                   />
                   <span className="absolute top-3 left-3 bg-green-600 text-white text-xs px-3 py-1 rounded-full font-medium">
                     {product.category}
@@ -293,7 +295,7 @@ const Products = () => {
 
                 <div className="p-4">
                   <h3 className="text-lg font-semibold text-gray-800 truncate group-hover:text-green-600 transition-colors">
-                    {product.name}
+                    {product.displayName || `${product.name} - ${product.color} ${product.materialType || ''}`}
                   </h3>
                   <p className="text-gray-500 text-sm mt-1 line-clamp-2">{product.description}</p>
                   

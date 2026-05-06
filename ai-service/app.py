@@ -833,5 +833,7 @@ async def get_dataset_stats():
 if __name__ == "__main__":
     import uvicorn
     print("🌿 Starting GreenKart AI Service...")
-    print("📚 API Documentation: http://localhost:8000/docs")
-    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+    # Use environment variable for port, default to 8000
+    port = int(os.getenv("PORT", 8000))
+    print(f"📚 API Documentation: http://localhost:{port}/docs")
+    uvicorn.run("app:app", host="0.0.0.0", port=port, reload=True)

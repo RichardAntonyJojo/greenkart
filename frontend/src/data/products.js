@@ -159,6 +159,19 @@ export const allProducts = [
   { id: 133, name: 'Linen Shorts', price: 1399, image: 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=400', category: 'Shorts', description: 'Breathable linen shorts. Cool comfort.', sizes: ['28', '30', '32', '34', '36'] },
   { id: 134, name: 'Running Shorts', price: 899, image: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=400', category: 'Shorts', description: 'Lightweight running shorts. Performance fit.', sizes: ['S', 'M', 'L', 'XL'] },
   { id: 135, name: 'Board Shorts', price: 1299, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400', category: 'Shorts', description: 'Surf style board shorts. Water friendly.', sizes: ['28', '30', '32', '34', '36'] },
+
+  // ============ BOTTOMWEAR (4 items) ============
+  { id: 136, name: 'Men\'s Casual Pants', price: 1999, image: '/images/P1004.jpg.avif', category: 'Bottomwear', description: 'Comfortable blue casual pants for men. Perfect for everyday wear.', sizes: ['28', '30', '32', '34', '36'] },
+  { id: 137, name: 'Men\'s Formal Trousers', price: 2499, image: '/images/P1005.webp.avif', category: 'Bottomwear', description: 'Sharp black formal trousers for men. Professional and stylish.', sizes: ['28', '30', '32', '34', '36'] },
+  { id: 138, name: 'Girls\' Pleated Skirt', price: 1499, image: '/images/P1090.jpg.jxl', category: 'Bottomwear', description: 'Cute pink pleated skirt for girls. Fun and feminine.', sizes: ['XS', 'S', 'M', 'L'] },
+  { id: 139, name: 'Girls\' Denim Jeans', price: 1799, image: '/images/P1144.jpg.avif', category: 'Bottomwear', description: 'Classic blue denim jeans for girls. Durable and trendy.', sizes: ['24', '26', '28', '30', '32'] },
+
+  // ============ TOPWEAR (5 items) ============
+  { id: 140, name: 'Women\'s Wool Coat', price: 4999, image: '/images/P1154.jpg.avif', category: 'Topwear', description: 'Elegant beige wool coat for women. Warm and sophisticated.', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
+  { id: 141, name: 'Men\'s Cotton Shirt', price: 1299, image: '/images/P1244.jpg.avif', category: 'Topwear', description: 'Classic white cotton shirt for men. Versatile and comfortable.', sizes: ['S', 'M', 'L', 'XL', 'XXL'] },
+  { id: 142, name: 'Women\'s Graphic T-Shirt', price: 899, image: '/images/P1294.jpg.avif', category: 'Topwear', description: 'Stylish grey graphic t-shirt for women. Casual and cool.', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
+  { id: 143, name: 'Men\'s Zip Hoodie', price: 2199, image: '/images/P1353.jpeg.avif', category: 'Topwear', description: 'Cozy navy zip hoodie for men. Perfect for layering.', sizes: ['S', 'M', 'L', 'XL', 'XXL'] },
+  { id: 144, name: 'Women\'s Leather Jacket', price: 3999, image: '/images/P1402.jpg.avif', category: 'Topwear', description: 'Edgy black leather jacket for women. Bold and timeless.', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
 ];
 
 // Get unique categories

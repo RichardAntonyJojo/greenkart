@@ -23,16 +23,20 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       const token = localStorage.getItem('token');
       const savedUser = localStorage.getItem('user');
-      
+
       if (token && savedUser) {
         try {
           // Verify token is still valid
           const response = await getProfile();
-          setUser(response.data);
+          const userData = response.data.data;
+          setUser(userData);
+          localStorage.setItem('user', JSON.stringify(userData)); // Update with fresh data
         } catch (err) {
+          console.error('Auth check failed:', err.response?.data || err.message);
           // Token invalid, clear storage
           localStorage.removeItem('token');
           localStorage.removeItem('user');
+          setUser(null);
         }
       }
       setLoading(false);
@@ -47,10 +51,18 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       setError(null);
+
+      // If user is already logged in, clear existing session first
+      if (user) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setUser(null);
+      }
+
       const response = await loginUser({ email, password });
-      
+
       if (response.success) {
-        const { token, ...userData } = response.data;
+        const { token, ...userData } = response.data.data;
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(userData));
         setUser(userData);
@@ -72,7 +84,7 @@ export const AuthProvider = ({ children }) => {
       const response = await registerUser({ name, email, password });
       
       if (response.success) {
-        const { token, ...userData } = response.data;
+        const { token, ...userData } = response.data.data;
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(userData));
         setUser(userData);

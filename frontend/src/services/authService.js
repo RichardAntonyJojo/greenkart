@@ -38,3 +38,11 @@ export const logoutUser = async () => {
   const response = await api.post('/auth/logout');
   return response.data;
 };
+
+/**
+ * Check if current user is an admin
+ */
+export const checkAdminStatus = async () => {
+  const response = await api.get('/auth/admin-check');
+  return response.data;
+};
