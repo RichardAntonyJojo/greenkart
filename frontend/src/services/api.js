@@ -6,7 +6,7 @@
 import axios from 'axios';
 
 // Get API URL from environment variable or use localhost for development
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 console.log('API URL:', API_URL); // Debug log
 
